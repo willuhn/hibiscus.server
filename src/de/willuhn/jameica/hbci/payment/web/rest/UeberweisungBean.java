@@ -106,14 +106,11 @@ public class UeberweisungBean implements AutoRestBean
       throw new ApplicationException(i18n.tr("Kein Konto angegeben"));
     
     // Pflichtparameter
-    try
-    {
-      u.setBetrag(HBCI.DECIMALFORMAT.parse(betrag).doubleValue());
-    }
-    catch (Exception e)
-    {
+    // Nicht per HBCI.DECIMALFORMAT. Das haengt von der Sprache des Servers ab und ignoriert
+    // alles hinter dem ersten unbekannten Zeichen. Bei englischer Locale wird aus "12,34" dort 12.
+    if (!betrag.matches("[0-9]+([,.][0-9]{1,2})?"))
       throw new ApplicationException(i18n.tr("Betrag ungültig: {0}",betrag));
-    }
+    u.setBetrag(Double.parseDouble(betrag.replace(',','.')));
     
     u.setGegenkontoBLZ(request.getParameter("bic"));
     u.setGegenkontoName(request.getParameter("name"));
